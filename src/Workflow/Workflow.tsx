@@ -1,4 +1,4 @@
-import ReactFlow, {
+import {
   Controls,
   Background,
   useNodesState,
@@ -6,35 +6,25 @@ import ReactFlow, {
   type NodeTypes,
   addEdge,
   type Connection,
+  type Edge,
   type EdgeTypes,
-} from "reactflow";
-import "reactflow/dist/style.css";
+  ReactFlow,
+  ConnectionMode,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
 import { Box } from "@chakra-ui/react";
-// import { CustomNode } from "./CustomNode";
-import CustomEdge from "./CustomEdge";
 import { useCallback } from "react";
-import { initialEdges, initialNodes } from "./Workflow.constants";
-import PaymentInit from "./PaymentInit";
-import PaymentCountry from "./PaymentCountry";
-import PaymentProvider from "./PaymentProvider";
 import "./Workflow.css";
-
-// const nodeTypes: NodeTypes = {
-//   customNode: CustomNode,
-// };
-
-// const edgeTypes: EdgeTypes = {
-//   customEdge: CustomEdge,
-// };
+import ElectricalComponent from "../Components/ElectricalComponent.tsx";
+import { initialEdges, initialNodes } from "../constants/index.tsx";
+import { Wire } from "../Components/Wire.tsx";
 
 const nodeTypes: NodeTypes = {
-  paymentInit: PaymentInit,
-  paymentCountry: PaymentCountry,
-  paymentProvider: PaymentProvider,
+  electricalComponent: ElectricalComponent,
 };
 
 const edgeTypes: EdgeTypes = {
-  customEdge: CustomEdge,
+  wire: Wire,
 };
 
 export const Workflow = () => {
@@ -43,7 +33,7 @@ export const Workflow = () => {
 
   const onConnect = useCallback(
     (connection: Connection) => {
-      const edge = {
+      const edge: Edge = {
         ...connection,
         type: "customEdge",
         animated: true,
@@ -55,7 +45,7 @@ export const Workflow = () => {
   );
 
   return (
-    <Box height={"500px"} width="500px" border="1px solid black">
+    <Box height={"100rem"} width={"100rem"} border="1px solid black">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -65,6 +55,7 @@ export const Workflow = () => {
         edgeTypes={edgeTypes}
         onConnect={onConnect}
         fitView
+        connectionMode={ConnectionMode.Loose}
       >
         <Background />
         <Controls />
