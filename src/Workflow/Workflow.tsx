@@ -19,6 +19,7 @@ import "./Workflow.css";
 import ElectricalComponent from "../Components/ElectricalComponent.tsx";
 import { initialEdges, initialNodes } from "../constants/index.tsx";
 import { Wire } from "../Components/Wire.tsx";
+import { ConnectionLine } from "../Components/ConnectionLine.tsx";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -63,6 +64,7 @@ export const Workflow = () => {
         onConnect={onConnect}
         fitView
         connectionMode={ConnectionMode.Loose}
+        connectionLineComponent={ConnectionLine}
       >
         <Background />
         <Controls />
