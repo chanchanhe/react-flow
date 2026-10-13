@@ -5,7 +5,7 @@ import {
   getStraightPath,
   useReactFlow,
   type EdgeProps,
-} from "reactflow";
+} from "@xyflow/react";
 import { X } from "react-bootstrap-icons";
 
 export default function CustomEdge({

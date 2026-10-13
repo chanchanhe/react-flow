@@ -1,4 +1,4 @@
-import { type Edge, type Node } from "reactflow";
+import { type Edge, type Node } from "@xyflow/react";
 
 // export const initialEdges: Edge[] = [
 //   {
