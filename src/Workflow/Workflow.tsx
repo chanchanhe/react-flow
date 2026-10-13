@@ -35,9 +35,9 @@ export const Workflow = () => {
     (connection: Connection) => {
       const edge: Edge = {
         ...connection,
-        type: "customEdge",
+        type: "wire",
         animated: true,
-        id: `${edges.length + 1}`,
+        id: crypto.randomUUID(),
       };
       setEdges((eds) => addEdge(edge, eds));
     },
