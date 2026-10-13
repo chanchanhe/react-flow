@@ -10,6 +10,7 @@ import {
   type EdgeTypes,
   ReactFlow,
   ConnectionMode,
+  MarkerType,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Box } from "@chakra-ui/react";
@@ -38,6 +39,12 @@ export const Workflow = () => {
         type: "wire",
         animated: true,
         id: crypto.randomUUID(),
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 20,
+          height: 20,
+          color: "#FFC300",
+        },
       };
       setEdges((eds) => addEdge(edge, eds));
     },
@@ -59,6 +66,14 @@ export const Workflow = () => {
       >
         <Background />
         <Controls />
+        <svg>
+          <defs>
+            <linearGradient id="wire">
+              <stop offset="0%" stopColor="#ecff02" />
+              <stop offset="100%" stopColor="#f69900" />
+            </linearGradient>
+          </defs>
+        </svg>
       </ReactFlow>
     </Box>
   );

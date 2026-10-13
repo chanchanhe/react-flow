@@ -7,6 +7,7 @@ export const Wire = ({
   targetY,
   sourcePosition,
   targetPosition,
+  markerEnd,
 }: EdgeProps) => {
   const [d] = getSmoothStepPath({
     sourceX,
@@ -17,5 +18,13 @@ export const Wire = ({
     targetPosition,
   });
 
-  return <BaseEdge path={d} />;
+  return (
+    <BaseEdge
+      style={{
+        stroke: "url(#wire)",
+      }}
+      path={d}
+      markerEnd={markerEnd}
+    />
+  );
 };
