@@ -7,6 +7,7 @@ import { Box, Text } from "@chakra-ui/react";
 import Resistor from "../icons/Resistor.tsx";
 import { Capacitor, Inductor } from "../icons/index.ts";
 import { getUnit } from "../utils/index.ts";
+import Terminal from "./Terminal.tsx";
 
 type ElectricalComponenentNode = Node<ElectricalComponentData, "string">;
 
@@ -23,8 +24,8 @@ const ElectricalComponent = ({
       <Text fontSize={"sm"} pos={"absolute"}>
         {value} {unit}
       </Text>
-      <Handle type="source" position={Position.Left} />
-      <Handle type="source" position={Position.Right} />
+      <Terminal type="source" position={Position.Left} />
+      <Terminal type="source" position={Position.Right} />
     </Box>
   );
 };
