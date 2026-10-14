@@ -12,15 +12,18 @@ import {
   ConnectionMode,
   MarkerType,
   Panel,
+  useReactFlow,
+  type Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import "./Workflow.css";
 import ElectricalComponent from "../Components/ElectricalComponent.tsx";
 import { COMPONENTS, initialEdges, initialNodes } from "../constants/index.tsx";
 import { Wire } from "../Components/Wire.tsx";
 import { ConnectionLine } from "../Components/ConnectionLine.tsx";
+import { ElectricalComponentType } from "../types/index.ts";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -60,6 +63,53 @@ export const Workflow = () => {
     return true;
   };
 
+  const dragOutsideRef = useRef<ElectricalComponentType | null>(null);
+
+  const { screenToFlowPosition } = useReactFlow();
+
+  const onDragStart = (
+    event: React.DragEvent<HTMLButtonElement>,
+    type: ElectricalComponentType,
+  ) => {
+    dragOutsideRef.current = type;
+    event.dataTransfer.effectAllowed = "move";
+  };
+
+  const onDragOver: React.DragEventHandler<HTMLDivElement> = (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  };
+
+  const onDrop: React.DragEventHandler<HTMLDivElement> = (event) => {
+    event.preventDefault();
+    const type = dragOutsideRef.current;
+
+    if (!type) return;
+
+    const position = screenToFlowPosition({
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    let node: Node | undefined;
+    const electricalComponents: ElectricalComponentType[] = [
+      ElectricalComponentType.Capacitor,
+      ElectricalComponentType.Inductor,
+      ElectricalComponentType.Resistor,
+    ];
+
+    if (electricalComponents.includes(type)) {
+      node = {
+        id: crypto.randomUUID(),
+        type: "electricalComponent",
+        position,
+        data: { type, value: 3 },
+      };
+    }
+
+    if (node) setNodes((preNodes) => preNodes.concat(node));
+  };
+
   return (
     <Box height="100vh" width="100vw">
       <ReactFlow
@@ -74,6 +124,8 @@ export const Workflow = () => {
         connectionMode={ConnectionMode.Loose}
         connectionLineComponent={ConnectionLine}
         isValidConnection={isValidConnection}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
       >
         <Panel
           position="top-right"
@@ -94,6 +146,7 @@ export const Workflow = () => {
                     size="sm"
                     key={component.label}
                     aria-label={component.label}
+                    onDragStart={(event) => onDragStart(event, component.type)}
                     draggable
                   >
                     {component.icon}
