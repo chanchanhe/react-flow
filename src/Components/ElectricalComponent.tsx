@@ -1,4 +1,4 @@
-import { Position, type Node, type NodeProps, Handle } from "@xyflow/react";
+import { Position, type Node, type NodeProps } from "@xyflow/react";
 import {
   ElectricalComponentType,
   type ElectricalComponentData,
@@ -24,8 +24,8 @@ const ElectricalComponent = ({
       <Text fontSize={"sm"} pos={"absolute"}>
         {value} {unit}
       </Text>
-      <Terminal type="source" position={Position.Left} />
-      <Terminal type="source" position={Position.Right} />
+      <Terminal type="source" id="left" position={Position.Left} />
+      <Terminal type="source" id="right" position={Position.Right} />
     </Box>
   );
 };
