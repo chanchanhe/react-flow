@@ -52,6 +52,13 @@ export const Workflow = () => {
     [setEdges, edges],
   );
 
+  const isValidConnection = (connection: Edge | Connection) => {
+    const { source, target } = connection;
+
+    if (source === target) return false;
+    return true;
+  };
+
   return (
     <Box height={"100rem"} width={"100rem"} border="1px solid black">
       <ReactFlow
@@ -65,6 +72,7 @@ export const Workflow = () => {
         fitView
         connectionMode={ConnectionMode.Loose}
         connectionLineComponent={ConnectionLine}
+        isValidConnection={isValidConnection}
       >
         <Background />
         <Controls />
