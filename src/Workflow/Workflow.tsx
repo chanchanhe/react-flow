@@ -14,6 +14,8 @@ import {
   Panel,
   useReactFlow,
   type Node,
+  type OnReconnect,
+  reconnectEdge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
@@ -138,6 +140,17 @@ export const Workflow = () => {
     setSelectedNode(undefined);
   };
 
+  const edgeReconnectSuccessful = useRef(false);
+
+  const onReconnectStart = () => {
+    edgeReconnectSuccessful.current = false;
+  };
+
+  const onReconnect: OnReconnect = (oldEdge, newConnection) => {
+    edgeReconnectSuccessful.current = true;
+    setEdges((prevEdges) => reconnectEdge(oldEdge, newConnection, prevEdges));
+  };
+
   return (
     <Box height="100vh" width="100vw">
       {selectedNode && (
@@ -182,6 +195,8 @@ export const Workflow = () => {
         onDrop={onDrop}
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
+        onReconnectStart={onReconnectStart}
+        onReconnect={onReconnect}
       >
         <Panel
           position="top-right"
