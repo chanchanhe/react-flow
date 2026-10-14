@@ -151,6 +151,14 @@ export const Workflow = () => {
     setEdges((prevEdges) => reconnectEdge(oldEdge, newConnection, prevEdges));
   };
 
+  const onReconnectEnd = (_: MouseEvent | TouchEvent, edge: Edge) => {
+    if (!edgeReconnectSuccessful.current) {
+      setEdges((prevEdges) =>
+        prevEdges.filter((prevEdge) => prevEdge.id !== edge.id),
+      );
+    }
+  };
+
   return (
     <Box height="100vh" width="100vw">
       {selectedNode && (
@@ -197,6 +205,7 @@ export const Workflow = () => {
         onPaneClick={onPaneClick}
         onReconnectStart={onReconnectStart}
         onReconnect={onReconnect}
+        onReconnectEnd={onReconnectEnd}
       >
         <Panel
           position="top-right"
