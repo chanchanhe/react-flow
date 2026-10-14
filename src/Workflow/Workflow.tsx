@@ -17,7 +17,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import "./Workflow.css";
 import ElectricalComponent from "../Components/ElectricalComponent.tsx";
 import { COMPONENTS, initialEdges, initialNodes } from "../constants/index.tsx";
@@ -26,6 +26,7 @@ import { ConnectionLine } from "../Components/ConnectionLine.tsx";
 import { ElectricalComponentType } from "../types/index.ts";
 import Bulb from "../Components/Bulb.tsx";
 import Battery from "../Components/Battery.tsx";
+import ComponentDetail from "../Components/ComponentDetail.tsx";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -128,8 +129,43 @@ export const Workflow = () => {
     if (node) setNodes((preNodes) => preNodes.concat(node));
   };
 
+  const [selectedNode, setSelectedNode] = useState<Node | undefined>();
+
+  const onNodeClick = (event: React.MouseEvent<Element>, node: Node) => {
+    setSelectedNode(node);
+  };
+  const onPaneClick = () => {
+    setSelectedNode(undefined);
+  };
+
   return (
     <Box height="100vh" width="100vw">
+      {selectedNode && (
+        <Flex
+          position={"absolute"}
+          top={0}
+          left={0}
+          height="100%"
+          width="200px"
+          alignItems={"center"}
+          bg="transparent"
+          marginLeft="12px"
+        >
+          <Box
+            bg="white"
+            border="1px solid #ccc"
+            borderRadius="12px"
+            height="150px"
+            width="100%"
+            padding="12px"
+            marginBottom="50px"
+            position="relative"
+            zIndex={1000}
+          >
+            <ComponentDetail node={selectedNode} key={selectedNode.id} />
+          </Box>
+        </Flex>
+      )}
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -144,6 +180,8 @@ export const Workflow = () => {
         isValidConnection={isValidConnection}
         onDragOver={onDragOver}
         onDrop={onDrop}
+        onNodeClick={onNodeClick}
+        onPaneClick={onPaneClick}
       >
         <Panel
           position="top-right"
