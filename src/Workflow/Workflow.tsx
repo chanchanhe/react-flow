@@ -24,9 +24,11 @@ import { COMPONENTS, initialEdges, initialNodes } from "../constants/index.tsx";
 import { Wire } from "../Components/Wire.tsx";
 import { ConnectionLine } from "../Components/ConnectionLine.tsx";
 import { ElectricalComponentType } from "../types/index.ts";
+import Bulb from "../Components/Bulb.tsx";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
+  bulb: Bulb,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -104,6 +106,13 @@ export const Workflow = () => {
         type: "electricalComponent",
         position,
         data: { type, value: 3 },
+      };
+    } else if (type === ElectricalComponentType.Bulb) {
+      node = {
+        id: crypto.randomUUID(),
+        type,
+        position,
+        data: { type, value: 12 },
       };
     }
 
