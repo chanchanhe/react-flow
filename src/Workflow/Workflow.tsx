@@ -11,13 +11,14 @@ import {
   ReactFlow,
   ConnectionMode,
   MarkerType,
+  Panel,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Box } from "@chakra-ui/react";
+import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
 import { useCallback } from "react";
 import "./Workflow.css";
 import ElectricalComponent from "../Components/ElectricalComponent.tsx";
-import { initialEdges, initialNodes } from "../constants/index.tsx";
+import { COMPONENTS, initialEdges, initialNodes } from "../constants/index.tsx";
 import { Wire } from "../Components/Wire.tsx";
 import { ConnectionLine } from "../Components/ConnectionLine.tsx";
 
@@ -60,7 +61,7 @@ export const Workflow = () => {
   };
 
   return (
-    <Box height={"100rem"} width={"100rem"} border="1px solid black">
+    <Box height="100vh" width="100vw">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -74,6 +75,34 @@ export const Workflow = () => {
         connectionLineComponent={ConnectionLine}
         isValidConnection={isValidConnection}
       >
+        <Panel
+          position="top-right"
+          style={{
+            border: "1px solid #ccc",
+            padding: 12,
+            borderRadius: 12,
+            background: "white",
+            width: 150,
+          }}
+        >
+          <Flex direction={"column"} gap={2}>
+            <div>
+              <Text fontSize="x-small">Components</Text>
+              <Flex mt={1} gap={1} flexWrap="wrap">
+                {COMPONENTS.map((component) => (
+                  <IconButton
+                    size="sm"
+                    key={component.label}
+                    aria-label={component.label}
+                    draggable
+                  >
+                    {component.icon}
+                  </IconButton>
+                ))}
+              </Flex>
+            </div>
+          </Flex>
+        </Panel>
         <Background />
         <Controls />
         <svg>
