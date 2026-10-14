@@ -13,4 +13,5 @@ export type ElectricalComponentType =
 export type ElectricalComponentData = {
   value?: number;
   type?: ElectricalComponentType;
+  rotation?: number;
 };

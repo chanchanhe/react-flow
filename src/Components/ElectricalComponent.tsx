@@ -8,16 +8,25 @@ import Resistor from "../icons/Resistor.tsx";
 import { Capacitor, Inductor } from "../icons/index.ts";
 import { getUnit } from "../utils/index.ts";
 import Terminal from "./Terminal.tsx";
+import Rotation from "./Rotation.tsx";
 
 type ElectricalComponenentNode = Node<ElectricalComponentData, "string">;
 
 const ElectricalComponent = ({
-  data: { value, type },
+  data: { value, type, rotation },
+  selected,
+  id,
 }: NodeProps<ElectricalComponenentNode>) => {
   const unit = getUnit(type as ElectricalComponentType);
 
   return (
-    <Box pos={"relative"}>
+    <Box
+      pos={"relative"}
+      style={{
+        transform: `rotate(${rotation ?? 0}deg)`,
+      }}
+    >
+      <Rotation selected={selected} id={id} />
       {type === ElectricalComponentType.Resistor && <Resistor />}
       {type === ElectricalComponentType.Capacitor && <Capacitor />}
       {type === ElectricalComponentType.Inductor && <Inductor />}
