@@ -24,4 +24,6 @@ export type ElectricalComponentData = {
   rotation?: number;
   state?: ElectricalComponentState;
   isAttachedToGroup?: boolean;
+  visible?: boolean;
+  connectable?: boolean;
 };

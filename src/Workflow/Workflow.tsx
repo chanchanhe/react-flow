@@ -17,10 +17,11 @@ import {
   type OnReconnect,
   reconnectEdge,
   type OnNodeDrag,
+  useStore,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./Workflow.css";
 import ElectricalComponent from "../Components/ElectricalComponent.tsx";
 import { COMPONENTS, initialEdges, initialNodes } from "../constants/index.tsx";
@@ -34,7 +35,7 @@ import Bulb from "../Components/Bulb.tsx";
 import Battery from "../Components/Battery.tsx";
 import ComponentDetail from "../Components/ComponentDetail.tsx";
 import { Board } from "../Components/Board.tsx";
-import { isPointInBox } from "../utils/index.ts";
+import { isPointInBox, zoomSelector } from "../utils/index.ts";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -207,6 +208,8 @@ export const Workflow = () => {
 
   const overlappingNodeRef = useRef<Node>(null);
 
+  const showContent = useStore(zoomSelector);
+
   const onNodeDrag: OnNodeDrag = (evt, dragNode) => {
     const overlappingNode = getIntersectingNodes(dragNode)?.[0];
     overlappingNodeRef.current = overlappingNode;
@@ -339,6 +342,13 @@ export const Workflow = () => {
                   dragNode?.parentId !== overlappingNodeRef?.current?.id) && {
                   position,
                 }),
+                draggable: showContent,
+                selectable: showContent,
+                data: {
+                  ...node.data,
+                  visible: showContent,
+                  connectable: showContent,
+                },
               };
             }
             return node;
@@ -346,6 +356,35 @@ export const Workflow = () => {
       ]);
     }
   };
+
+  useEffect(() => {
+    setNodes((prevNodes) =>
+      prevNodes.map((node) => {
+        if (node.parentId) {
+          return {
+            ...node,
+            draggable: showContent,
+            selectable: showContent,
+            data: {
+              ...node.data,
+              visible: showContent,
+              connectable: showContent,
+            },
+          };
+        }
+        return {
+          ...node,
+          draggable: true,
+          selectable: true,
+          data: {
+            ...node.data,
+            visible: true,
+            connectable: true,
+          },
+        };
+      }),
+    );
+  }, [showContent]);
 
   return (
     <Box height="100vh" width="100vw">

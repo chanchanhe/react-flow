@@ -20,7 +20,15 @@ import { Lock, Plus, Unlock, X } from "react-bootstrap-icons";
 type ElectricalComponenentNode = Node<ElectricalComponentData, "string">;
 
 const ElectricalComponent = ({
-  data: { value, type, rotation, state, isAttachedToGroup },
+  data: {
+    value,
+    type,
+    rotation,
+    state,
+    isAttachedToGroup,
+    visible = true,
+    connectable,
+  },
   selected,
   id,
   parentId,
@@ -39,6 +47,7 @@ const ElectricalComponent = ({
         transform: `rotate(${rotation ?? 0}deg)`,
         ...(isAdditionalValid && { background: "#58ed58" }),
         ...(isAdditionalInvalid && { background: "#ff0505" }),
+        visibility: visible ? "visible" : "hidden",
       }}
     >
       <Rotation selected={selected} id={id} />
@@ -72,8 +81,18 @@ const ElectricalComponent = ({
       {isAdditionalInvalid && (
         <X style={{ position: "absolute", top: -17, right: 2 }} />
       )}
-      <Terminal type="source" id="left" position={Position.Left} />
-      <Terminal type="source" id="right" position={Position.Right} />
+      <Terminal
+        type="source"
+        id="left"
+        position={Position.Left}
+        isConnectable={connectable}
+      />
+      <Terminal
+        type="source"
+        id="right"
+        position={Position.Right}
+        isConnectable={connectable}
+      />
     </Box>
   );
 };
