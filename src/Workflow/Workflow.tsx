@@ -33,11 +33,14 @@ import {
 import Bulb from "../Components/Bulb.tsx";
 import Battery from "../Components/Battery.tsx";
 import ComponentDetail from "../Components/ComponentDetail.tsx";
+import { Board } from "../Components/Board.tsx";
+import { isPointInBox } from "../utils/index.ts";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
   bulb: Bulb,
   battery: Battery,
+  board: Board,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -97,10 +100,38 @@ export const Workflow = () => {
 
     if (!type) return;
 
-    const position = screenToFlowPosition({
+    let position = screenToFlowPosition({
       x: event.clientX,
       y: event.clientY,
     });
+
+    const boards = nodes?.filter(
+      (node) => node.type === ElectricalComponentType.Board,
+    );
+    const board = boards.find((board) => {
+      return isPointInBox(
+        { x: position.x, y: position.y },
+        {
+          x: board.position?.x || 0,
+          y: board.position?.y || 0,
+          height: board?.measured?.height || 0,
+          width: board?.measured?.width || 0,
+        },
+      );
+    });
+
+    if (board) {
+      const { x, y } = board?.position || {
+        x: 0,
+        y: 0,
+      };
+      const { x: dragX, y: dragY } = position || {
+        x: 0,
+        y: 0,
+      };
+
+      position = { x: dragX - x, y: dragY - y };
+    }
 
     let node: Node | undefined;
     const electricalComponents: ElectricalComponentType[] = [
@@ -115,6 +146,7 @@ export const Workflow = () => {
         type: "electricalComponent",
         position,
         data: { type, value: 3 },
+        parentId: board?.id,
       };
     } else if (type === ElectricalComponentType.Bulb) {
       node = {
@@ -122,6 +154,7 @@ export const Workflow = () => {
         type,
         position,
         data: { type, value: 12 },
+        parentId: board?.id,
       };
     } else if (type === ElectricalComponentType.Battery) {
       node = {
@@ -129,6 +162,15 @@ export const Workflow = () => {
         type,
         position,
         data: { type, value: 12 },
+        parentId: board?.id,
+      };
+    } else if (type === ElectricalComponentType.Board) {
+      node = {
+        id: crypto.randomUUID(),
+        type,
+        position,
+        data: { type, value: 12 },
+        style: { height: 200, width: 200 },
       };
     }
 
@@ -202,6 +244,30 @@ export const Workflow = () => {
 
   const onNodeDragStop: OnNodeDrag = (evt, dragNode) => {
     if (
+      !overlappingNodeRef.current ||
+      (overlappingNodeRef?.current?.type !== ElectricalComponentType.Board &&
+        dragNode?.parentId)
+    ) {
+      setNodes((prevNodes) => {
+        const board = prevNodes?.find(
+          (preNode) => preNode.id === dragNode?.parentId,
+        );
+
+        return prevNodes.map((node) => {
+          if (node.id === dragNode.id) {
+            const { x, y } = board?.position || { x: 0, y: 0 };
+            const { x: dragX, y: dragY } = dragNode?.position || { x: 0, y: 0 };
+
+            const position = { x: dragX + x, y: dragY + y };
+
+            return { ...node, position, parentId: undefined };
+          }
+          return node;
+        });
+      });
+    }
+
+    if (
       [
         ElectricalComponentType.Capacitor,
         ElectricalComponentType.Resistor,
@@ -231,6 +297,53 @@ export const Workflow = () => {
           })
           .filter((node) => node.id !== dragNode?.id),
       );
+    }
+
+    if (overlappingNodeRef?.current?.type === ElectricalComponentType.Board) {
+      setNodes((prevNodes) => [
+        overlappingNodeRef?.current as Node,
+        ...prevNodes
+          .filter((node) => node.id !== overlappingNodeRef?.current?.id)
+          .map((node) => {
+            const { x, y } = overlappingNodeRef?.current?.position || {
+              x: 0,
+              y: 0,
+            };
+            const { x: dragX, y: dragY } = dragNode?.position || { x: 0, y: 0 };
+
+            let position;
+            if (!node.parentId) {
+              position = { x: dragX - x, y: dragY - y };
+            } else if (
+              node.parentId &&
+              node?.parentId !== overlappingNodeRef?.current?.id
+            ) {
+              const prevBoard = prevNodes?.find(
+                (node) => node?.id === dragNode?.parentId,
+              );
+              const { x: prevBoardX, y: prevBoardY } = prevBoard?.position || {
+                x: 0,
+                y: 0,
+              };
+              position = {
+                x: dragX + prevBoardX - x,
+                y: dragY + prevBoardY - y,
+              };
+            }
+
+            if (node.id === dragNode?.id) {
+              return {
+                ...node,
+                parentId: overlappingNodeRef?.current?.id,
+                ...((!dragNode?.parentId ||
+                  dragNode?.parentId !== overlappingNodeRef?.current?.id) && {
+                  position,
+                }),
+              };
+            }
+            return node;
+          }),
+      ]);
     }
   };
 
