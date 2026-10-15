@@ -1,4 +1,9 @@
-import { Position, type Node, type NodeProps } from "@xyflow/react";
+import {
+  Position,
+  useReactFlow,
+  type Node,
+  type NodeProps,
+} from "@xyflow/react";
 import {
   ElectricalComponentState,
   ElectricalComponentType,
@@ -10,19 +15,22 @@ import { Capacitor, Inductor } from "../icons/index.ts";
 import { getUnit } from "../utils/index.ts";
 import Terminal from "./Terminal.tsx";
 import Rotation from "./Rotation.tsx";
-import { Plus, X } from "react-bootstrap-icons";
+import { Lock, Plus, Unlock, X } from "react-bootstrap-icons";
 
 type ElectricalComponenentNode = Node<ElectricalComponentData, "string">;
 
 const ElectricalComponent = ({
-  data: { value, type, rotation, state },
+  data: { value, type, rotation, state, isAttachedToGroup },
   selected,
   id,
+  parentId,
 }: NodeProps<ElectricalComponenentNode>) => {
   const unit = getUnit(type as ElectricalComponentType);
 
   const isAdditionalValid = state === ElectricalComponentState.Add;
   const isAdditionalInvalid = state === ElectricalComponentState.NotAdd;
+
+  const { updateNode } = useReactFlow();
 
   return (
     <Box
@@ -34,6 +42,24 @@ const ElectricalComponent = ({
       }}
     >
       <Rotation selected={selected} id={id} />
+      {parentId && selected && (
+        <div
+          style={{
+            position: "absolute",
+            top: -23,
+            right: 5,
+            color: "black",
+          }}
+          onClick={() => {
+            updateNode(id, (prevNode) => ({
+              extent: prevNode.extent === "parent" ? undefined : "parent",
+              data: { ...prevNode.data, isAttachedToGroup: !isAttachedToGroup },
+            }));
+          }}
+        >
+          {isAttachedToGroup ? <Lock /> : <Unlock />}
+        </div>
+      )}
       {type === ElectricalComponentType.Resistor && <Resistor />}
       {type === ElectricalComponentType.Capacitor && <Capacitor />}
       {type === ElectricalComponentType.Inductor && <Inductor />}
