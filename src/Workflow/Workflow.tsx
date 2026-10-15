@@ -36,6 +36,7 @@ import Battery from "../Components/Battery.tsx";
 import ComponentDetail from "../Components/ComponentDetail.tsx";
 import { Board } from "../Components/Board.tsx";
 import { isPointInBox, zoomSelector } from "../utils/index.ts";
+import useKeyBindings from "../hooks/useKeyBindings.tsx";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -356,6 +357,8 @@ export const Workflow = () => {
       ]);
     }
   };
+
+  useKeyBindings();
 
   useEffect(() => {
     setNodes((prevNodes) =>
