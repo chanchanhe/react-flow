@@ -10,8 +10,17 @@ export const ElectricalComponentType = {
 export type ElectricalComponentType =
   (typeof ElectricalComponentType)[keyof typeof ElectricalComponentType];
 
+export const ElectricalComponentState = {
+  Add: "add",
+  NotAdd: "notAdd",
+};
+
+export type ElectricalComponentState =
+  (typeof ElectricalComponentState)[keyof typeof ElectricalComponentState];
+
 export type ElectricalComponentData = {
   value?: number;
   type?: ElectricalComponentType;
   rotation?: number;
+  state?: ElectricalComponentState;
 };

@@ -1,5 +1,6 @@
 import { Position, type Node, type NodeProps } from "@xyflow/react";
 import {
+  ElectricalComponentState,
   ElectricalComponentType,
   type ElectricalComponentData,
 } from "../types/index.ts";
@@ -9,21 +10,27 @@ import { Capacitor, Inductor } from "../icons/index.ts";
 import { getUnit } from "../utils/index.ts";
 import Terminal from "./Terminal.tsx";
 import Rotation from "./Rotation.tsx";
+import { Plus, X } from "react-bootstrap-icons";
 
 type ElectricalComponenentNode = Node<ElectricalComponentData, "string">;
 
 const ElectricalComponent = ({
-  data: { value, type, rotation },
+  data: { value, type, rotation, state },
   selected,
   id,
 }: NodeProps<ElectricalComponenentNode>) => {
   const unit = getUnit(type as ElectricalComponentType);
+
+  const isAdditionalValid = state === ElectricalComponentState.Add;
+  const isAdditionalInvalid = state === ElectricalComponentState.NotAdd;
 
   return (
     <Box
       pos={"relative"}
       style={{
         transform: `rotate(${rotation ?? 0}deg)`,
+        ...(isAdditionalValid && { background: "#58ed58" }),
+        ...(isAdditionalInvalid && { background: "#ff0505" }),
       }}
     >
       <Rotation selected={selected} id={id} />
@@ -33,6 +40,12 @@ const ElectricalComponent = ({
       <Text fontSize={"sm"} pos={"absolute"}>
         {value} {unit}
       </Text>
+      {isAdditionalValid && (
+        <Plus style={{ position: "absolute", top: -17, right: 2 }} />
+      )}
+      {isAdditionalInvalid && (
+        <X style={{ position: "absolute", top: -17, right: 2 }} />
+      )}
       <Terminal type="source" id="left" position={Position.Left} />
       <Terminal type="source" id="right" position={Position.Right} />
     </Box>

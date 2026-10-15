@@ -16,6 +16,7 @@ import {
   type Node,
   type OnReconnect,
   reconnectEdge,
+  type OnNodeDrag,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
@@ -25,7 +26,10 @@ import ElectricalComponent from "../Components/ElectricalComponent.tsx";
 import { COMPONENTS, initialEdges, initialNodes } from "../constants/index.tsx";
 import { Wire } from "../Components/Wire.tsx";
 import { ConnectionLine } from "../Components/ConnectionLine.tsx";
-import { ElectricalComponentType } from "../types/index.ts";
+import {
+  ElectricalComponentState,
+  ElectricalComponentType,
+} from "../types/index.ts";
 import Bulb from "../Components/Bulb.tsx";
 import Battery from "../Components/Battery.tsx";
 import ComponentDetail from "../Components/ComponentDetail.tsx";
@@ -72,7 +76,7 @@ export const Workflow = () => {
 
   const dragOutsideRef = useRef<ElectricalComponentType | null>(null);
 
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, getIntersectingNodes } = useReactFlow();
 
   const onDragStart = (
     event: React.DragEvent<HTMLButtonElement>,
@@ -159,6 +163,77 @@ export const Workflow = () => {
     }
   };
 
+  const overlappingNodeRef = useRef<Node>(null);
+
+  const onNodeDrag: OnNodeDrag = (evt, dragNode) => {
+    const overlappingNode = getIntersectingNodes(dragNode)?.[0];
+    overlappingNodeRef.current = overlappingNode;
+
+    setNodes((prevNodes) =>
+      prevNodes.map((node) => {
+        if (node.id === dragNode.id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              state:
+                overlappingNode &&
+                [
+                  ElectricalComponentType.Capacitor,
+                  ElectricalComponentType.Resistor,
+                  ElectricalComponentType.Inductor,
+                ].some(
+                  (type) =>
+                    type ===
+                    (overlappingNode?.data?.type as ElectricalComponentType),
+                )
+                  ? overlappingNode?.data?.type === dragNode?.data?.type
+                    ? ElectricalComponentState.Add
+                    : ElectricalComponentState.NotAdd
+                  : undefined,
+            },
+          };
+        }
+
+        return node;
+      }),
+    );
+  };
+
+  const onNodeDragStop: OnNodeDrag = (evt, dragNode) => {
+    if (
+      [
+        ElectricalComponentType.Capacitor,
+        ElectricalComponentType.Resistor,
+        ElectricalComponentType.Inductor,
+      ].some(
+        (type) =>
+          type ===
+          (overlappingNodeRef?.current?.data?.type as ElectricalComponentType),
+      ) &&
+      dragNode?.data?.type === overlappingNodeRef?.current?.data?.type
+    ) {
+      setNodes((prevNodes) =>
+        prevNodes
+          .map((node) => {
+            if (node.id === overlappingNodeRef?.current?.id) {
+              return {
+                ...node,
+                data: {
+                  ...node?.data,
+                  value:
+                    (dragNode?.data?.value as number) +
+                    (node?.data?.value as number),
+                },
+              };
+            }
+            return node;
+          })
+          .filter((node) => node.id !== dragNode?.id),
+      );
+    }
+  };
+
   return (
     <Box height="100vh" width="100vw">
       {selectedNode && (
@@ -206,6 +281,8 @@ export const Workflow = () => {
         onReconnectStart={onReconnectStart}
         onReconnect={onReconnect}
         onReconnectEnd={onReconnectEnd}
+        onNodeDrag={onNodeDrag}
+        onNodeDragStop={onNodeDragStop}
       >
         <Panel
           position="top-right"
