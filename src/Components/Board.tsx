@@ -1,5 +1,5 @@
 import { Box } from "@chakra-ui/react";
-import type { Node, NodeProps } from "@xyflow/react";
+import { NodeResizer, type Node, type NodeProps } from "@xyflow/react";
 import type { ElectricalComponentData } from "../types/index.ts";
 
 type BoardNode = Node<ElectricalComponentData, "string">;
@@ -13,7 +13,7 @@ export const Board = ({ selected }: NodeProps<BoardNode>) => {
       width="100%"
       {...(selected && { boxShadow: "black 0px 0px 4px" })}
     >
-      Board
+      {selected && <NodeResizer minWidth={200} minHeight={200} />}
     </Box>
   );
 };
