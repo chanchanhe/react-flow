@@ -22,7 +22,8 @@ export const Wire = ({
     <>
       <BaseEdge
         style={{
-          stroke: "url(#wire)",
+          // stroke: "url(#wire)",
+          stroke: "Yellow",
         }}
         path={d}
         markerEnd={markerEnd}

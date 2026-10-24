@@ -40,6 +40,7 @@ import { isPointInBox, zoomSelector } from "../utils/index.ts";
 import useKeyBindings from "../hooks/useKeyBindings.tsx";
 import { Floppy } from "react-bootstrap-icons";
 import { useData, useUpdateData } from "../api/index.ts";
+import DownloadBtn from "../Components/DownloadBtn.tsx";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -483,8 +484,10 @@ export const Workflow = () => {
                     aria-label={"Save"}
                     onClick={onSave}
                   >
+
                     {isPending ? <Spinner /> : <Floppy />}
                   </IconButton>
+                  <DownloadBtn/>
               </Flex>
             </div>
             <div>
