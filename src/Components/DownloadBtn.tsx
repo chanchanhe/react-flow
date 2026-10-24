@@ -1,6 +1,7 @@
 import { IconButton } from "@chakra-ui/react";
 import { getNodesBounds, getViewportForBounds, useReactFlow } from "@xyflow/react";
 import { toPng } from "html-to-image";
+import { Download } from "react-bootstrap-icons";
 
 const IMAGE_WIDTH = 1024;
 const IMAGE_HEIGHT = 768;
@@ -44,7 +45,7 @@ export default function DownloadBtn() {
         aria-label={"Download"}
         onClick={onDownload}
         >
-
+       <Download />
     </IconButton>
   )
 }
