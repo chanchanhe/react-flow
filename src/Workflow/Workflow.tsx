@@ -18,9 +18,10 @@ import {
   reconnectEdge,
   type OnNodeDrag,
   useStore,
+  type ReactFlowInstance,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
+import { Box, Flex, IconButton, Spinner, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./Workflow.css";
 import ElectricalComponent from "../Components/ElectricalComponent.tsx";
@@ -37,6 +38,8 @@ import ComponentDetail from "../Components/ComponentDetail.tsx";
 import { Board } from "../Components/Board.tsx";
 import { isPointInBox, zoomSelector } from "../utils/index.ts";
 import useKeyBindings from "../hooks/useKeyBindings.tsx";
+import { Floppy } from "react-bootstrap-icons";
+import { useData, useUpdateData } from "../api/index.ts";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -81,7 +84,7 @@ export const Workflow = () => {
 
   const dragOutsideRef = useRef<ElectricalComponentType | null>(null);
 
-  const { screenToFlowPosition, getIntersectingNodes } = useReactFlow();
+  const { screenToFlowPosition, getIntersectingNodes, setViewport } = useReactFlow();
 
   const onDragStart = (
     event: React.DragEvent<HTMLButtonElement>,
@@ -389,6 +392,27 @@ export const Workflow = () => {
     );
   }, [showContent]);
 
+  const { mutateAsync: saveFlow, isPending } = useUpdateData();
+  const { data: reactFlowState} = useData();
+
+  useEffect(() => {
+    if(reactFlowState) {
+      const { x = 0, y = 0, zoom = 1 } = reactFlowState.viewport;
+      setNodes(reactFlowState.nodes || []);
+      setEdges(reactFlowState.edges || []);
+      setViewport({ x, y, zoom });
+    }
+  }, [reactFlowState]);
+
+  const [rfInstance, setRfInstance] = useState<ReactFlowInstance<Node, Edge> | null>(null);
+
+  const onSave = () => {
+    if(rfInstance) {
+      const flow = rfInstance.toObject();
+      saveFlow(flow);
+    }
+  }
+
   return (
     <Box height="100vh" width="100vw">
       {selectedNode && (
@@ -418,6 +442,7 @@ export const Workflow = () => {
         </Flex>
       )}
       <ReactFlow
+        onInit={setRfInstance}
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
@@ -450,6 +475,18 @@ export const Workflow = () => {
           }}
         >
           <Flex direction={"column"} gap={2}>
+            <div>
+              <Text fontSize="x-small">Project</Text>
+              <Flex mt={1} gap={1} flexWrap="wrap">
+                  <IconButton
+                    size="xs"
+                    aria-label={"Save"}
+                    onClick={onSave}
+                  >
+                    {isPending ? <Spinner /> : <Floppy />}
+                  </IconButton>
+              </Flex>
+            </div>
             <div>
               <Text fontSize="x-small">Components</Text>
               <Flex mt={1} gap={1} flexWrap="wrap">
