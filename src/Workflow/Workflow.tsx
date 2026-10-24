@@ -38,9 +38,10 @@ import ComponentDetail from "../Components/ComponentDetail.tsx";
 import { Board } from "../Components/Board.tsx";
 import { isPointInBox, zoomSelector } from "../utils/index.ts";
 import useKeyBindings from "../hooks/useKeyBindings.tsx";
-import { Floppy } from "react-bootstrap-icons";
+import { Floppy, Moon, Sun } from "react-bootstrap-icons";
 import { useData, useUpdateData } from "../api/index.ts";
 import DownloadBtn from "../Components/DownloadBtn.tsx";
+import { useDarkMode } from "../store/index.ts";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -414,6 +415,8 @@ export const Workflow = () => {
     }
   }
 
+  const { isDark, toggleMode } = useDarkMode();
+
   return (
     <Box height="100vh" width="100vw">
       {selectedNode && (
@@ -464,7 +467,13 @@ export const Workflow = () => {
         onReconnectEnd={onReconnectEnd}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
+        colorMode={isDark ? "dark" : "light"}
       >
+        <Panel position="top-left" style={{ padding: 12 }}>
+            <IconButton aria-label="Light/Dark Mode" size="xs" onClick={toggleMode} colorScheme={isDark ? "orange" : "blackAlpha"}>
+              { isDark ? <Sun/> : <Moon/> }
+            </IconButton>
+        </Panel>
         <Panel
           position="top-right"
           style={{
