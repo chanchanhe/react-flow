@@ -82,7 +82,7 @@ const ElectricalComponent = ({
         <X style={{ position: "absolute", top: -17, right: 2 }} />
       )}
       <Terminal
-        type="source"
+        type="target"
         id="left"
         position={Position.Left}
         isConnectable={connectable}

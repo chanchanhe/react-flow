@@ -455,7 +455,7 @@ export const Workflow = () => {
         edgeTypes={edgeTypes}
         onConnect={onConnect}
         fitView
-        connectionMode={ConnectionMode.Loose}
+        // connectionMode={ConnectionMode.Strict}
         connectionLineComponent={ConnectionLine}
         isValidConnection={isValidConnection}
         onDragOver={onDragOver}
