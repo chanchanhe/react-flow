@@ -42,6 +42,7 @@ import { Floppy, Moon, Sun } from "react-bootstrap-icons";
 import { useData, useUpdateData } from "../api/index.ts";
 import DownloadBtn from "../Components/DownloadBtn.tsx";
 import { useDarkMode } from "../store/index.ts";
+import useHistory from "../hooks/useHistory.tsx";
 
 const nodeTypes: NodeTypes = {
   electricalComponent: ElectricalComponent,
@@ -58,6 +59,8 @@ export const Workflow = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
+  const { addNode, removeNode, addEdge, removeEdge, undo, redo } = useHistory();
+
   const onConnect = useCallback(
     (connection: Connection) => {
       const edge: Edge = {
@@ -72,9 +75,9 @@ export const Workflow = () => {
           color: "#FFC300",
         },
       };
-      setEdges((eds) => addEdge(edge, eds));
+      addEdge(edge);
     },
-    [setEdges, edges],
+    [addEdge],
   );
 
   const isValidConnection = (connection: Edge | Connection) => {
@@ -181,7 +184,7 @@ export const Workflow = () => {
       };
     }
 
-    if (node) setNodes((preNodes) => preNodes.concat(node));
+    if (node) addNode(node);
   };
 
   const [selectedNode, setSelectedNode] = useState<Node | undefined>();
@@ -206,9 +209,7 @@ export const Workflow = () => {
 
   const onReconnectEnd = (_: MouseEvent | TouchEvent, edge: Edge) => {
     if (!edgeReconnectSuccessful.current) {
-      setEdges((prevEdges) =>
-        prevEdges.filter((prevEdge) => prevEdge.id !== edge.id),
-      );
+      removeEdge(edge);
     }
   };
 
@@ -363,7 +364,7 @@ export const Workflow = () => {
     }
   };
 
-  useKeyBindings();
+  useKeyBindings({ removeNode, undo, redo });
 
   useEffect(() => {
     setNodes((prevNodes) =>

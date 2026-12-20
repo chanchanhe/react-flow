@@ -1,15 +1,33 @@
-import { useReactFlow } from "@xyflow/react";
+import { useReactFlow, type Node } from "@xyflow/react";
 import { useEffect } from "react";
 
-const useKeyBindings = () => {
+const useKeyBindings = ({
+  removeNode,
+  undo, 
+  redo,
+}: {
+  removeNode: (node: Node | undefined) => void;
+  undo: () => void;
+  redo: () => void;
+}) => {
   const { setNodes, getNodes } = useReactFlow();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key?.toLowerCase();
 
       switch (true) {
+        case e.ctrlKey && key === "z": {
+          undo();
+          break;
+        }
+        case e.ctrlKey && key === "y": {
+          redo();
+          break;
+        }
+
         case key === "delete": {
-          setNodes((prevNodes) => prevNodes.filter((node) => !node.selected));
+          const selectedNode = getNodes().find((node) => node.selected);
+          removeNode(selectedNode);
           break;
         }
 
@@ -43,7 +61,7 @@ const useKeyBindings = () => {
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  });
+  }, [getNodes, removeNode, setNodes, undo, redo]);
   return null;
 };
 
