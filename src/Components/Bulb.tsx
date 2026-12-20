@@ -1,4 +1,4 @@
-import { getOutgoers, type Node, type NodeProps, Position, type ReactFlowState, useReactFlow, useStore } from "@xyflow/react";
+import { getOutgoers, type Node, type NodeProps, Position, type ReactFlowState, useNodesData, useReactFlow, useStore } from "@xyflow/react";
 import {
   type ElectricalComponentData,
   ElectricalComponentType,
@@ -14,13 +14,17 @@ type BulbNode = Node<ElectricalComponentData, "string">;
 
 const storeSelector = (state: ReactFlowState) => ({
   edgesLength: state.edges.length || 0,
+  nodesLength: state.nodes.length || 0,
 });
 
 export default function Bulb({ type, data: { value }, id }: NodeProps<BulbNode>) {
   const unit = getUnit(type as ElectricalComponentType);
   const [ isOn, setIsOn ] = useState<boolean>(false);
+  const [ nodeIds, setNodeIds ] = useState<string[]>([]);
 
-  const {edgesLength} = useStore(storeSelector); 
+  const componentsData = useNodesData(nodeIds);
+
+  const {edgesLength, nodesLength} = useStore(storeSelector); 
 
   const { getNodes, getEdges } = useReactFlow();
 
@@ -35,7 +39,7 @@ export default function Bulb({ type, data: { value }, id }: NodeProps<BulbNode>)
       return isCircuitComplete(outgoer?.id, targetId);
   }
 
-    const isBatteryPresent = (nodeId: string, targetId: string): boolean => {
+  const isBatteryPresent = (nodeId: string, targetId: string): boolean => {
       const nodes = getNodes();
       const edges = getEdges();
       const node = nodes.find((node) => node.id === nodeId);
@@ -48,11 +52,35 @@ export default function Bulb({ type, data: { value }, id }: NodeProps<BulbNode>)
       return isBatteryPresent(outgoer?.id, targetId);
   }
 
+  const getCircuitResistors = (nodeId: string, targetId: string, components: Node[] = []
+  ): Node[] => {
+      const nodes = getNodes();
+      const edges = getEdges();
+      const node = nodes.find((node) => node.id === nodeId);
+      if(!node) return components;
+      const outgoer = getOutgoers(node, nodes, edges)?.[0];
+
+      if(outgoer?.id === targetId) return components;
+      if(outgoer?.data?.type === ElectricalComponentType.Resistor)
+        components.push(outgoer);
+
+      return getCircuitResistors(outgoer?.id, targetId, components);
+  }
+
+  useEffect(() => {
+    const resistors = getCircuitResistors(id, id) || [];
+    setNodeIds(resistors.map((resistor) => resistor.id));
+  }, [nodesLength, edgesLength]); 
+
   useEffect(() => {
     const circuitComplete = isCircuitComplete(id,id);
     const batteryPresent = isBatteryPresent(id,id);
-    setIsOn(circuitComplete && batteryPresent);
-  },[id, edgesLength])
+    const totalValue = componentsData?.reduce((acc, resistor) => {
+      return acc + ((resistor?.data?.value || 0) as number);
+    }, 0);
+
+    setIsOn(circuitComplete && batteryPresent && totalValue < 12);
+  },[id, edgesLength, nodesLength, componentsData]);
 
   return (
     <Box>
